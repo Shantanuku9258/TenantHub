@@ -216,9 +216,9 @@ export default function AdminDashBoard() {
   return (
     <>
       <Navbar />
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-purple-50 to-indigo-50">
+      <div className="min-h-screen isometric-town-bg">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <h1 className="text-3xl font-bold mb-6">Admin Dashboard</h1>
+          <h1 className="text-3xl font-bold mb-6 text-white">Admin Dashboard</h1>
           {/* Debug: Uncomment to see user object after login */}
           {/* <pre>{JSON.stringify(adminEmail, null, 2)}</pre> */}
 
@@ -239,38 +239,38 @@ export default function AdminDashBoard() {
               <>
                 {/* Analytics Cards */}
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
-                  <div className="bg-white p-6 rounded-lg shadow">
-                    <h3 className="text-lg font-semibold text-gray-700">Total Bills</h3>
-                    <p className="text-3xl font-bold text-blue-600">{analyticsData.totalBills.totalBills || 0}</p>
-                    <p className="text-sm text-gray-500">
+                  <div className="bg-black/40 backdrop-blur-sm p-6 rounded-lg shadow border border-white/10">
+                    <h3 className="text-lg font-semibold text-white">Total Bills</h3>
+                    <p className="text-3xl font-bold text-blue-400">{analyticsData.totalBills.totalBills || 0}</p>
+                    <p className="text-sm text-gray-300">
                       Admin: {analyticsData.totalBills.adminBills || 0} | Tenant: {analyticsData.totalBills.tenantBills || 0}
                     </p>
                   </div>
                   
-                  <div className="bg-white p-6 rounded-lg shadow">
-                    <h3 className="text-lg font-semibold text-gray-700">Total Amount</h3>
-                    <p className="text-3xl font-bold text-green-600">₹{(analyticsData.totalAmount.totalAmount || 0).toLocaleString()}</p>
-                    <p className="text-sm text-gray-500">
+                  <div className="bg-black/40 backdrop-blur-sm p-6 rounded-lg shadow border border-white/10">
+                    <h3 className="text-lg font-semibold text-white">Total Amount</h3>
+                    <p className="text-3xl font-bold text-green-400">₹{(analyticsData.totalAmount.totalAmount || 0).toLocaleString()}</p>
+                    <p className="text-sm text-gray-300">
                       Collected: ₹{(analyticsData.totalAmount.totalCollected || 0).toLocaleString()}
                     </p>
                   </div>
                   
-                  <div className="bg-white p-6 rounded-lg shadow">
-                    <h3 className="text-lg font-semibold text-gray-700">Pending Amount</h3>
-                    <p className="text-3xl font-bold text-red-600">₹{(analyticsData.totalAmount.totalPending || 0).toLocaleString()}</p>
-                    <p className="text-sm text-gray-500">
+                  <div className="bg-black/40 backdrop-blur-sm p-6 rounded-lg shadow border border-white/10">
+                    <h3 className="text-lg font-semibold text-white">Pending Amount</h3>
+                    <p className="text-3xl font-bold text-red-400">₹{(analyticsData.totalAmount.totalPending || 0).toLocaleString()}</p>
+                    <p className="text-sm text-gray-300">
                       {analyticsData.paidVsUnpaid.unpaid || 0} unpaid bills
                     </p>
                   </div>
                   
-                  <div className="bg-white p-6 rounded-lg shadow">
-                    <h3 className="text-lg font-semibold text-gray-700">Payment Rate</h3>
-                    <p className="text-3xl font-bold text-purple-600">
+                  <div className="bg-black/40 backdrop-blur-sm p-6 rounded-lg shadow border border-white/10">
+                    <h3 className="text-lg font-semibold text-white">Payment Rate</h3>
+                    <p className="text-3xl font-bold text-purple-400">
                       {analyticsData.paidVsUnpaid.total > 0 
                         ? Math.round((analyticsData.paidVsUnpaid.paid / analyticsData.paidVsUnpaid.total) * 100)
                         : 0}%
                     </p>
-                    <p className="text-sm text-gray-500">
+                    <p className="text-sm text-gray-300">
                       {analyticsData.paidVsUnpaid.paid || 0} of {analyticsData.paidVsUnpaid.total || 0} paid
                     </p>
                   </div>
@@ -292,7 +292,7 @@ export default function AdminDashBoard() {
           {/* Utility Table Section */}
           <section className="mb-8">
             <h2 className="text-xl font-semibold mb-4">Manage Utilities</h2>
-            <div className="bg-white shadow rounded overflow-hidden">
+            <div className="bg-black/40 backdrop-blur-sm shadow rounded overflow-hidden border border-white/10">
               <table className="min-w-full">
                 <thead className="bg-gray-50">
                   <tr>
@@ -315,7 +315,7 @@ export default function AdminDashBoard() {
           {/* Bill Creation Section */}
           <section className="mb-8">
             <h2 className="text-xl font-semibold mb-4">Create Bill for Tenant</h2>
-            <div className="bg-white p-6 rounded shadow">
+            <div className="bg-black/40 backdrop-blur-sm p-6 rounded shadow border border-white/10">
               <AdminBillForm onSuccess={() => {
                 fetchBills();
                 fetchAnalytics();

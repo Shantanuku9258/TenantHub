@@ -45,7 +45,7 @@ const BillsPage = () => {
     return (
       <>
         <Navbar />
-        <div className="min-h-screen bg-gradient-to-br from-slate-50 via-purple-50 to-indigo-50">
+        <div className="min-h-screen isometric-town-bg">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
             <LoadingSpinner />
           </div>
@@ -57,14 +57,14 @@ const BillsPage = () => {
   return (
     <>
       <Navbar />
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-purple-50 to-indigo-50">
+      <div className="min-h-screen isometric-town-bg">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           {/* Header */}
           <div className="mb-8">
-            <h1 className="text-4xl font-bold bg-gradient-to-r from-slate-900 via-purple-900 to-indigo-900 bg-clip-text text-transparent mb-2">
+            <h1 className="text-4xl font-bold text-white mb-2">
               Bills Management
             </h1>
-            <p className="text-lg text-gray-600">
+            <p className="text-lg text-gray-200">
               View and manage all your bills
             </p>
           </div>
@@ -98,7 +98,7 @@ const BillsPage = () => {
               </p>
             </div>
           ) : (
-            <div className="bg-white rounded-2xl shadow-xl border border-gray-100">
+            <div className="bg-white/20 backdrop-blur-sm rounded-2xl shadow-xl border border-white/30">
               <div className="px-6 py-4 border-b border-gray-200">
                 <h2 className="text-xl font-semibold text-gray-900">
                   All Bills ({bills.length})
@@ -106,42 +106,47 @@ const BillsPage = () => {
               </div>
               <div className="overflow-x-auto">
                 <table className="min-w-full divide-y divide-gray-200">
-                  <thead className="bg-gray-50">
+                  <thead className="bg-white/30 backdrop-blur-sm">
                     <tr>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
                         Bill Details
                       </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
                         Amount
                       </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
                         Due Date
                       </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
                         Status
                       </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
                         Created By
                       </th>
+                      {userRole === 'OWNER' && (
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
+                          Tenants
+                        </th>
+                      )}
                     </tr>
                   </thead>
-                  <tbody className="bg-white divide-y divide-gray-200">
+                  <tbody className="bg-white/20 backdrop-blur-sm divide-y divide-gray-200">
                     {bills.map((bill) => (
-                      <tr key={bill.id} className="hover:bg-gray-50">
+                      <tr key={bill.id} className="hover:bg-white/30">
                         <td className="px-6 py-4">
                           <div>
-                            <div className="text-sm font-medium text-gray-900">
+                            <div className="text-sm font-bold text-gray-900 drop-shadow-sm">
                               {bill.utilityName}
                             </div>
-                            <div className="text-sm text-gray-500">
-                              {bill.tenantEmail}
+                            <div className="text-sm text-gray-800 drop-shadow-sm">
+                              {bill.createdBy && (bill.createdBy.email || bill.createdBy.name || bill.createdBy.username)}
                             </div>
                           </div>
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                        <td className="px-6 py-4 whitespace-nowrap text-sm font-bold text-gray-900 drop-shadow-sm">
                           ₹{bill.amount.toFixed(2)}
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        <td className="px-6 py-4 whitespace-nowrap text-sm font-semibold text-gray-900 drop-shadow-sm">
                           {new Date(bill.dueDate).toLocaleDateString()}
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
@@ -153,10 +158,34 @@ const BillsPage = () => {
                             {bill.paid ? 'Paid' : 'Unpaid'}
                           </span>
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        <td className="px-6 py-4 whitespace-nowrap text-sm font-semibold text-gray-900 drop-shadow-sm">
                           {bill.createdBy && (bill.createdBy.email || bill.createdBy.name || bill.createdBy.username)}
                           {bill.createdByRole ? ` (${bill.createdByRole})` : ''}
                         </td>
+                        {userRole === 'OWNER' && (
+                          <td className="px-6 py-4 whitespace-nowrap text-sm font-semibold text-gray-900 drop-shadow-sm">
+                            {Array.isArray(bill.sharedWithTenants) && bill.sharedWithTenants.length > 0 ? (
+                              typeof bill.sharedWithTenants[0] === 'object' ? (
+                                <div>
+                                  <div>{bill.sharedWithTenants.map(t => (t.name && t.name.trim() !== '' ? t.name : t.email)).join(', ')}</div>
+                                  {bill.tenantPaymentStatus && (
+                                    <ul className="text-xs mt-1">
+                                      {Object.entries(bill.tenantPaymentStatus).map(([email, statusObj]) => (
+                                        <li key={email} className={statusObj.paid ? 'text-green-700 font-semibold drop-shadow-sm' : 'text-red-700 font-semibold drop-shadow-sm'}>
+                                          {(statusObj.name || email)}: {statusObj.paid ? 'Paid' : 'Unpaid'}
+                                        </li>
+                                      ))}
+                                    </ul>
+                                  )}
+                                </div>
+                              ) : (
+                                <div>{bill.sharedWithTenants.join(', ')}</div>
+                              )
+                            ) : (
+                              '-'
+                            )}
+                          </td>
+                        )}
                       </tr>
                     ))}
                   </tbody>

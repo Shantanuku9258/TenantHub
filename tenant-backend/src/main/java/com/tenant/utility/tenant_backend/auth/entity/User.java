@@ -36,16 +36,17 @@ public class User implements UserDetails {
     private String phone;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
+    @Column(name = "role", nullable = false)
     private Role role;
 
     @Column(name = "is_active", nullable = false)
     private Boolean isActive = true;
 
     // Shared bills (bills where this user is a shared tenant)
-    @ManyToMany(mappedBy = "sharedWithTenants", fetch = FetchType.LAZY)
-    @com.fasterxml.jackson.annotation.JsonIgnore
-    private java.util.List<com.tenant.utility.tenant_backend.billing.entity.Bill> sharedBills;
+    // Removed to avoid circular reference issues
+    // @ManyToMany(mappedBy = "sharedWithTenants", fetch = FetchType.LAZY)
+    // @com.fasterxml.jackson.annotation.JsonIgnore
+    // private java.util.List<com.tenant.utility.tenant_backend.billing.entity.Bill> sharedBills;
 
     // === Getters and Setters ===
 
@@ -104,13 +105,14 @@ public class User implements UserDetails {
         this.isActive = isActive;
     }
 
-    public java.util.List<com.tenant.utility.tenant_backend.billing.entity.Bill> getSharedBills() {
-        return sharedBills;
-    }
+    // Removed to avoid circular reference issues
+    // public java.util.List<com.tenant.utility.tenant_backend.billing.entity.Bill> getSharedBills() {
+    //     return sharedBills;
+    // }
 
-    public void setSharedBills(java.util.List<com.tenant.utility.tenant_backend.billing.entity.Bill> sharedBills) {
-        this.sharedBills = sharedBills;
-    }
+    // public void setSharedBills(java.util.List<com.tenant.utility.tenant_backend.billing.entity.Bill> sharedBills) {
+    //     this.sharedBills = sharedBills;
+    // }
 
     // === UserDetails interface methods ===
 
@@ -155,5 +157,7 @@ public class User implements UserDetails {
     @Override
     public int hashCode() {
         return id != null ? id.hashCode() : 0;
+
     }
 }
+   

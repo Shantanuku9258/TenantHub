@@ -75,13 +75,7 @@ function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen gradient-bg-primary flex items-center justify-center p-4">
-      {/* Background Decorative Elements */}
-      <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute -top-40 -right-40 w-80 h-80 bg-green-200 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob"></div>
-        <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-blue-200 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob animation-delay-2000"></div>
-        <div className="absolute top-40 left-40 w-80 h-80 bg-purple-200 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob animation-delay-4000"></div>
-      </div>
+    <div className="min-h-screen isometric-town-bg flex items-center justify-center p-4">
 
       <div className="relative w-full max-w-lg animate-fade-in-up">
         {/* Logo and Brand */}
@@ -96,7 +90,7 @@ function RegisterPage() {
         </div>
 
         {/* Registration Form */}
-        <div className="glass rounded-2xl p-8 shadow-2xl">
+        <div className="backdrop-blur-xl bg-white/20 rounded-2xl p-8 shadow-2xl border border-white/30">
           <form onSubmit={handleSubmit} className="space-y-6">
             {/* Full Name */}
             <div className="form-group">

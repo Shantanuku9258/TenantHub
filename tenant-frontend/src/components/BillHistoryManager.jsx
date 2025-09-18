@@ -21,8 +21,17 @@ const BillHistoryManager = ({ fallbackBills = [] }) => {
   });
 
   useEffect(() => {
-    fetchData();
-  }, []);
+    // If fallbackBills is provided and non-empty, use it directly
+    if (fallbackBills && fallbackBills.length > 0) {
+      console.log('Using fallbackBills in BillHistoryManager:', fallbackBills);
+      setMyBills(fallbackBills);
+      setLoading(false);
+      setError(null);
+    } else {
+      fetchData();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fallbackBills]);
 
   const fetchData = async () => {
     try {
@@ -86,6 +95,39 @@ const BillHistoryManager = ({ fallbackBills = [] }) => {
     } catch (error) {
       console.error("Error downloading receipt:", error);
     }
+  };
+
+  const getTenantList = (bill) => {
+    // For owner-style bills, sharedWithTenants is a list of objects {email, name}
+    if (bill.sharedWithTenants && bill.sharedWithTenants.length > 0 && typeof bill.sharedWithTenants[0] === 'object') {
+      return bill.sharedWithTenants.map(t => t.name || t.email).join(', ');
+    }
+    // For tenant-style bills, sharedWithTenants is a list of emails
+    if (bill.sharedWithTenants && bill.sharedWithTenants.length > 0) {
+      return bill.sharedWithTenants.join(', ');
+    }
+    return '—';
+  };
+
+  const renderTenantPaymentStatus = (bill) => {
+    if (bill.tenantPaymentStatus && typeof bill.tenantPaymentStatus === 'object' && Object.keys(bill.tenantPaymentStatus).length > 0) {
+      return (
+        <div className="mt-2">
+          <div className="font-semibold text-xs text-gray-600 mb-1">Tenant Payment Status:</div>
+          <ul className="text-xs">
+            {Object.entries(bill.tenantPaymentStatus).map(([email, statusObj]) => (
+              <li key={email} className="flex items-center gap-2 mb-1">
+                <span>{statusObj.name || email} ({email}):</span>
+                <span className={statusObj.paid ? 'text-green-600' : 'text-red-600'}>
+                  {statusObj.paid ? 'Paid' : 'Unpaid'}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      );
+    }
+    return null;
   };
 
   const getFilteredBills = () => {
@@ -192,8 +234,8 @@ const BillHistoryManager = ({ fallbackBills = [] }) => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="bg-white rounded-lg shadow p-6">
-        <h2 className="text-2xl font-bold text-gray-900 mb-4">Bill History & Management</h2>
+      <div className="bg-white/20 backdrop-blur-sm rounded-lg shadow p-6 border border-white/30">
+        <h2 className="text-2xl font-bold text-white mb-4 drop-shadow-sm">Bill History & Management</h2>
         
         {/* Statistics Cards */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
@@ -255,24 +297,24 @@ const BillHistoryManager = ({ fallbackBills = [] }) => {
         </div>
 
         {/* Tab Navigation */}
-        <div className="border-b border-gray-200 mb-6">
+        <div className="border-b border-white/30 mb-6">
           <nav className="-mb-px flex space-x-8">
             <button
               onClick={() => setActiveTab('created')}
-              className={`py-2 px-1 border-b-2 font-medium text-sm ${
+              className={`py-2 px-1 border-b-2 font-medium text-sm drop-shadow-sm ${
                 activeTab === 'created'
-                  ? 'border-blue-500 text-blue-600'
-                  : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                  ? 'border-blue-400 text-blue-300'
+                  : 'border-transparent text-gray-300 hover:text-white hover:border-gray-300'
               }`}
             >
               Bills I Created ({myBills.length})
             </button>
             <button
               onClick={() => setActiveTab('payments')}
-              className={`py-2 px-1 border-b-2 font-medium text-sm ${
+              className={`py-2 px-1 border-b-2 font-medium text-sm drop-shadow-sm ${
                 activeTab === 'payments'
-                  ? 'border-blue-500 text-blue-600'
-                  : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                  ? 'border-blue-400 text-blue-300'
+                  : 'border-transparent text-gray-300 hover:text-white hover:border-gray-300'
               }`}
             >
               Payment Tracking ({myPayments.length})
@@ -342,26 +384,26 @@ const BillHistoryManager = ({ fallbackBills = [] }) => {
         ) : (
           <div className="space-y-4">
             {filteredBills.map((bill) => (
-              <div key={bill.id} className="bg-gray-50 rounded-lg p-4 border border-gray-200">
+              <div key={bill.id} className="bg-white/20 backdrop-blur-sm rounded-lg p-4 border border-white/30">
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center">
                     <span className="text-2xl mr-3">{getUtilityIcon(bill.utilityName)}</span>
                     <div>
-                      <h3 className="font-semibold text-gray-900">{bill.utilityName}</h3>
-                      <p className="text-sm text-gray-600">
+                      <h3 className="font-bold text-gray-900 drop-shadow-sm">{bill.utilityName}</h3>
+                      <p className="text-sm text-gray-800 drop-shadow-sm">
                         Due: {new Date(bill.dueDate).toLocaleDateString()}
                       </p>
                     </div>
                   </div>
                   <div className="text-right">
-                    <p className="text-lg font-bold text-gray-900">₹{bill.amount.toFixed(2)}</p>
+                    <p className="text-lg font-bold text-gray-900 drop-shadow-sm">₹{bill.amount.toFixed(2)}</p>
                     {getStatusBadge(bill.paid)}
                   </div>
                 </div>
                 {/* Shared Bill Paid Status */}
                 {bill.sharedWithEmails && bill.sharedWithEmails.length > 0 && (
                   <div className="mt-2 flex flex-wrap gap-2">
-                    <span className="text-xs font-semibold text-gray-700 mr-2">Shared With:</span>
+                    <span className="text-xs font-bold text-gray-900 drop-shadow-sm mr-2">Shared With:</span>
                     {bill.sharedWithEmails.map(email => (
                       <span key={email} className={`px-2 py-1 rounded-full text-xs font-medium flex items-center ${bill.paidByEmails && bill.paidByEmails.includes(email) ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
                         {email}

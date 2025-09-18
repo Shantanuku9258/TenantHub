@@ -9,8 +9,48 @@
     <link rel="apple-touch-icon" href="%PUBLIC_URL%/logo192.png" />
     <link rel="manifest" href="%PUBLIC_URL%/manifest.json" />
 
-    <!-- ✅ Razorpay Checkout Script -->
-    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <!-- ✅ Razorpay Checkout Script with improved loading -->
+    <script>
+      // Global variable to track Razorpay loading status
+      window.razorpayLoaded = false;
+      window.razorpayLoadError = false;
+      
+      // Function to load Razorpay script
+      function loadRazorpayScript() {
+        return new Promise((resolve, reject) => {
+          // Check if already loaded
+          if (window.Razorpay) {
+            window.razorpayLoaded = true;
+            resolve();
+            return;
+          }
+          
+          const script = document.createElement('script');
+          script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+          script.async = true;
+          script.defer = true;
+          
+          script.onload = function() {
+            console.log('Razorpay script loaded successfully');
+            window.razorpayLoaded = true;
+            resolve();
+          };
+          
+          script.onerror = function() {
+            console.error('Failed to load Razorpay script');
+            window.razorpayLoadError = true;
+            reject(new Error('Failed to load Razorpay script'));
+          };
+          
+          document.head.appendChild(script);
+        });
+      }
+      
+      // Load Razorpay script immediately
+      loadRazorpayScript().catch(error => {
+        console.error('Razorpay script loading failed:', error);
+      });
+    </script>
 
     <title>React App</title>
   </head>

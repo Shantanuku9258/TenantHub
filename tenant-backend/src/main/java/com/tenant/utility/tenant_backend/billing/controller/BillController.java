@@ -14,6 +14,8 @@ import org.springframework.web.bind.annotation.*;
 
 import jakarta.validation.Valid;
 import java.security.Principal;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
@@ -36,7 +38,7 @@ public class BillController {
 
     // Get all bills for current user (direct + shared)
     @GetMapping("/my-bills")
-    @PreAuthorize("hasAnyRole('TENANT', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('TENANT', 'ADMIN', 'OWNER')")
     public ResponseEntity<List<Bill>> getMyBills(Principal principal) {
         if (principal == null) {
             logger.error("Principal is null in getMyBills. User is not authenticated or token is missing.");
@@ -86,7 +88,7 @@ public class BillController {
 
     // Filter bills for current user
     @GetMapping("/my-bills/filter")
-    @PreAuthorize("hasAnyRole('TENANT', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('TENANT', 'ADMIN', 'OWNER')")
     public ResponseEntity<List<Bill>> filterMyBills(
             @RequestParam(required = false) Boolean paid,
             @RequestParam(required = false) String utilityName,
@@ -119,7 +121,7 @@ public class BillController {
 
     // Owner or Tenant creates a shared bill
     @PostMapping("/shared")
-    @PreAuthorize("hasAnyRole('TENANT', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('TENANT', 'ADMIN', 'OWNER')")
     public ResponseEntity<Bill> createSharedBill(@Valid @RequestBody BillRequest billRequest, Principal principal) {
         try {
             logger.info("Creating shared bill by: {}", principal.getName());
@@ -155,7 +157,7 @@ public class BillController {
 
     // Update bill
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyRole('TENANT', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('TENANT', 'ADMIN', 'OWNER')")
     public ResponseEntity<Bill> updateBill(@PathVariable Long id, @Valid @RequestBody BillRequest billRequest, Principal principal) {
         try {
             Bill bill = billService.updateBill(id, billRequest, principal.getName());
@@ -168,7 +170,7 @@ public class BillController {
 
     // Delete bill
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAnyRole('TENANT', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('TENANT', 'ADMIN', 'OWNER')")
     public ResponseEntity<Void> deleteBill(@PathVariable Long id, Principal principal) {
         try {
             billService.deleteBill(id, principal.getName());
@@ -181,7 +183,7 @@ public class BillController {
 
     // Mark bill as paid
     @PutMapping("/{id}/pay")
-    @PreAuthorize("hasAnyRole('TENANT', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('TENANT', 'ADMIN', 'OWNER')")
     public ResponseEntity<Bill> markBillAsPaid(@PathVariable Long id, Principal principal) {
         try {
             String userEmail = principal.getName();
@@ -195,7 +197,7 @@ public class BillController {
 
     // Get payment history for current user
     @GetMapping("/my-payments")
-    @PreAuthorize("hasAnyRole('TENANT', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('TENANT', 'ADMIN', 'OWNER')")
     public ResponseEntity<List<Bill>> getMyPaymentHistory(Principal principal) {
         try {
             String userEmail = principal.getName();
@@ -209,7 +211,7 @@ public class BillController {
 
     // Get payment history with filters for current user
     @GetMapping("/my-payments/filter")
-    @PreAuthorize("hasAnyRole('TENANT', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('TENANT', 'ADMIN', 'OWNER')")
     public ResponseEntity<List<Bill>> getMyPaymentHistoryWithFilters(
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) String startDate,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) String endDate,
@@ -290,7 +292,7 @@ public class BillController {
 
     // Get my bill statistics
     @GetMapping("/my-stats")
-    @PreAuthorize("hasAnyRole('TENANT', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('TENANT', 'ADMIN', 'OWNER')")
     public ResponseEntity<Map<String, Object>> getMyBillStats(Principal principal) {
         try {
             String userEmail = principal.getName();
@@ -304,14 +306,28 @@ public class BillController {
 
     // Get specific bill by ID
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('TENANT', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('TENANT', 'ADMIN', 'OWNER')")
     public ResponseEntity<Bill> getBillById(@PathVariable Long id, Principal principal) {
         try {
             String userEmail = principal.getName();
             Bill bill = billService.getBillById(id);
             
-            // Check if user has access to this bill
-            if (!bill.getCreatedBy().getEmail().equals(userEmail)) {
+            // Check if user has access to this bill (creator or shared with)
+            boolean hasAccess = false;
+            
+            // Check if user is the creator
+            if (bill.getCreatedBy() != null && bill.getCreatedBy().getEmail().equals(userEmail)) {
+                hasAccess = true;
+            }
+            
+            // Check if bill is shared with this user
+            if (bill.getSharedWithTenants() != null) {
+                hasAccess = hasAccess || bill.getSharedWithTenants().stream()
+                    .anyMatch(tenant -> tenant.getEmail().equals(userEmail));
+            }
+            
+            if (!hasAccess) {
+                logger.warn("User {} attempted to access bill {} without permission", userEmail, id);
                 return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
             }
             
@@ -365,7 +381,7 @@ public class BillController {
 
     // Debug endpoint to check bill sharing status
     @GetMapping("/debug/sharing/{billId}")
-    @PreAuthorize("hasAnyRole('TENANT', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('TENANT', 'ADMIN', 'OWNER')")
     public ResponseEntity<Map<String, Object>> debugBillSharing(@PathVariable Long billId, Principal principal) {
         try {
             Bill bill = billService.getBillById(billId);
@@ -404,13 +420,93 @@ public class BillController {
     }
 
     @GetMapping("/tenant/{email}")
-    public Object getBillsForTenant(@PathVariable String email) {
-        return billService.getBillsForTenantWithPaymentStatus(email);
+    @PreAuthorize("hasAnyRole('TENANT', 'ADMIN', 'OWNER')")
+    public ResponseEntity<List<Map<String, Object>>> getBillsForTenant(@PathVariable String email, Principal principal) {
+        try {
+            // Only allow users to view their own bills or admins/owners to view any tenant's bills
+            String currentUserEmail = principal.getName();
+            if (!currentUserEmail.equals(email)) {
+                // Check if current user has admin or owner role
+                Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+                boolean hasAdminOrOwnerRole = authentication.getAuthorities().stream()
+                    .anyMatch(auth -> auth.getAuthority().equals("ROLE_ADMIN") || auth.getAuthority().equals("ROLE_OWNER"));
+                
+                if (!hasAdminOrOwnerRole) {
+                    return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+                }
+            }
+            
+            List<Map<String, Object>> bills = billService.getBillsForTenantWithPaymentStatus(email);
+            return ResponseEntity.ok(bills);
+        } catch (Exception e) {
+            logger.error("Error fetching bills for tenant {}: {}", email, e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
     }
 
     @GetMapping("/owner/{email}")
-    public Object getBillsCreatedByOwner(@PathVariable String email) {
-        return billService.getBillsCreatedByOwnerWithPaymentStatus(email);
+    @PreAuthorize("hasRole('OWNER')")
+    public ResponseEntity<List<Map<String, Object>>> getBillsCreatedByOwner(@PathVariable String email, Principal principal) {
+        try {
+            // Only allow owners to view their own created bills
+            String currentUserEmail = principal.getName();
+            if (!currentUserEmail.equals(email)) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+            }
+            
+            List<Map<String, Object>> bills = billService.getBillsCreatedByOwnerWithPaymentStatus(email);
+            return ResponseEntity.ok(bills);
+        } catch (Exception e) {
+            logger.error("Error fetching bills created by owner {}: {}", email, e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+    }
+
+    @GetMapping("/tenant/tracking")
+    @PreAuthorize("hasRole('TENANT')")
+    public ResponseEntity<List<Map<String, Object>>> getTenantPaymentTracking(Principal principal) {
+        try {
+            String userEmail = principal.getName();
+            logger.info("Fetching payment tracking for tenant: {}", userEmail);
+            List<Map<String, Object>> tracking = billService.getTenantPaymentTracking(userEmail);
+            logger.info("Retrieved {} tracking records for tenant: {}", tracking.size(), userEmail);
+            return ResponseEntity.ok(tracking);
+        } catch (Exception e) {
+            logger.error("Error fetching payment tracking: {}", e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+    }
+
+    // Get bills shared with current tenant (bills they need to pay)
+    @GetMapping("/shared-with-me")
+    @PreAuthorize("hasAnyRole('TENANT', 'ADMIN', 'OWNER')")
+    public ResponseEntity<List<Bill>> getBillsSharedWithMe(Principal principal) {
+        try {
+            String userEmail = principal.getName();
+            logger.info("Fetching bills shared with tenant: {}", userEmail);
+            
+            List<Bill> allBills = billService.getBillsForTenant(userEmail);
+            
+            // Filter to only bills shared with this tenant (not created by them)
+            List<Bill> sharedBills = allBills.stream()
+                .filter(bill -> {
+                    boolean isSharedWithTenant = bill.getSharedWithTenants() != null &&
+                        bill.getSharedWithTenants().stream()
+                            .anyMatch(tenant -> tenant.getEmail().equals(userEmail));
+                    
+                    boolean isNotCreator = bill.getCreatedBy() == null ||
+                        !bill.getCreatedBy().getEmail().equals(userEmail);
+                    
+                    return isSharedWithTenant && isNotCreator;
+                })
+                .collect(Collectors.toList());
+            
+            logger.info("Found {} bills shared with tenant: {}", sharedBills.size(), userEmail);
+            return ResponseEntity.ok(sharedBills);
+        } catch (Exception e) {
+            logger.error("Error fetching shared bills for {}: {}", principal.getName(), e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
     }
 
 }

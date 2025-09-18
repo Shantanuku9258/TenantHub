@@ -232,17 +232,25 @@ public class BillService {
         User user = userRepository.findByEmail(userEmail)
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
-        // Check if user has permission to update this bill
-        if (!bill.getCreatedBy().equals(user)) {
+        // Check if user has permission to update this bill (creator only for now)
+        if (bill.getCreatedBy() == null || !bill.getCreatedBy().equals(user)) {
             throw new RuntimeException("Unauthorized to update this bill");
+        }
+        // Prevent editing if bill is already paid
+        if (bill.getStatus() == Bill.BillStatus.PAID) {
+            throw new RuntimeException("Cannot edit a paid bill");
         }
 
         bill.setUtilityName(billRequest.getUtilityName());
         bill.setAmount(billRequest.getAmount());
         bill.setDueDate(billRequest.getDueDate());
         bill.setDescription(billRequest.getDescription());
-        bill.setBillNumber(billRequest.getBillNumber());
-        bill.setBillType(Bill.BillType.valueOf(billRequest.getBillType()));
+        if (billRequest.getBillNumber() != null) {
+            bill.setBillNumber(billRequest.getBillNumber());
+        }
+        if (billRequest.getBillType() != null) {
+            bill.setBillType(Bill.BillType.valueOf(billRequest.getBillType()));
+        }
         bill.setUpdatedAt(LocalDateTime.now());
 
         return billRepository.save(bill);
@@ -256,9 +264,13 @@ public class BillService {
         User user = userRepository.findByEmail(userEmail)
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
-        // Check if user has permission to delete this bill
-        if (!bill.getCreatedBy().equals(user)) {
+        // Check if user has permission to delete this bill (creator only)
+        if (bill.getCreatedBy() == null || !bill.getCreatedBy().equals(user)) {
             throw new RuntimeException("Unauthorized to delete this bill");
+        }
+        // Prevent deleting if bill is already paid
+        if (bill.getStatus() == Bill.BillStatus.PAID) {
+            throw new RuntimeException("Cannot delete a paid bill");
         }
 
         billRepository.deleteById(billId);
@@ -272,8 +284,12 @@ public class BillService {
         User user = userRepository.findByEmail(userEmail)
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
-        // Only allow creator to mark as paid
-        if (!bill.getCreatedBy().equals(user)) {
+        // Allow creator or shared tenants to mark as paid
+        boolean isCreator = bill.getCreatedBy() != null && bill.getCreatedBy().equals(user);
+        boolean isSharedTenant = bill.getSharedWithTenants() != null && 
+            bill.getSharedWithTenants().stream().anyMatch(tenant -> tenant.equals(user));
+        
+        if (!isCreator && !isSharedTenant) {
             throw new RuntimeException("Unauthorized to mark this bill as paid");
         }
 
@@ -289,28 +305,56 @@ public class BillService {
         User user = userRepository.findByEmail(userEmail)
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
-        return billRepository.findByCreatedBy(user).stream()
+        // Bills the user created and are paid
+        List<Bill> createdPaid = billRepository.findByCreatedBy(user).stream()
                 .filter(bill -> bill.getStatus() == Bill.BillStatus.PAID)
                 .collect(Collectors.toList());
+
+        // Bills where the user is a shared tenant and has paid (exists entry)
+        List<BillPaidTenant> entries = billPaidTenantRepository.findByTenant(user);
+        List<Bill> sharedPaid = entries.stream()
+                .map(BillPaidTenant::getBill)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
+
+        // Merge and distinct
+        Set<Long> seen = new HashSet<>();
+        List<Bill> result = new ArrayList<>();
+        for (Bill b : createdPaid) {
+            if (b.getId() != null && seen.add(b.getId())) result.add(b);
+        }
+        for (Bill b : sharedPaid) {
+            if (b.getId() != null && seen.add(b.getId())) result.add(b);
+        }
+
+        // Sort by paymentDate desc if available, else createdAt desc
+        result.sort(Comparator.comparing((Bill b) -> b.getPaymentDate() != null ? b.getPaymentDate() : b.getCreatedAt(), Comparator.reverseOrder()));
+        return result;
     }
 
     // Get payment history with filters
     public List<Bill> getPaymentHistoryWithFilters(String userEmail, String startDate, 
                                                   String endDate, Double minAmount, Double maxAmount) {
-        User user = userRepository.findByEmail(userEmail)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+        // Start from combined payment history (created + shared paid)
+        List<Bill> paidBills = getPaymentHistory(userEmail);
 
-        List<Bill> paidBills = billRepository.findByCreatedBy(user).stream()
-                .filter(bill -> bill.getStatus() == Bill.BillStatus.PAID)
-                .collect(Collectors.toList());
-        
+        final LocalDateTime[] range = new LocalDateTime[2]; // [0]=start, [1]=end
+        try {
+            if (startDate != null && !startDate.isBlank()) {
+                range[0] = LocalDateTime.parse(startDate);
+            }
+        } catch (Exception ignored) {}
+        try {
+            if (endDate != null && !endDate.isBlank()) {
+                range[1] = LocalDateTime.parse(endDate);
+            }
+        } catch (Exception ignored) {}
+
         return paidBills.stream()
-                .filter(bill -> startDate == null || 
-                        bill.getPaymentDate().isAfter(LocalDateTime.parse(startDate)))
-                .filter(bill -> endDate == null || 
-                        bill.getPaymentDate().isBefore(LocalDateTime.parse(endDate)))
                 .filter(bill -> minAmount == null || bill.getAmount() >= minAmount)
                 .filter(bill -> maxAmount == null || bill.getAmount() <= maxAmount)
+                .filter(bill -> range[0] == null || (bill.getPaymentDate() != null && !bill.getPaymentDate().isBefore(range[0])))
+                .filter(bill -> range[1] == null || (bill.getPaymentDate() != null && !bill.getPaymentDate().isAfter(range[1])))
                 .collect(Collectors.toList());
     }
 
@@ -688,5 +732,41 @@ public class BillService {
         return result.stream()
                 .sorted(Comparator.comparing(m -> (Comparable) m.get("createdAt"), Comparator.reverseOrder()))
                 .toList();
+    }
+
+    // Get payment tracking for shared bills created by this tenant
+    public List<Map<String, Object>> getTenantPaymentTracking(String tenantEmail) {
+        tenantEmail = tenantEmail.trim().toLowerCase();
+        User tenant = userRepository.findByEmail(tenantEmail)
+                .orElseThrow(() -> new RuntimeException("Tenant not found"));
+        List<Bill> createdSharedBills = billRepository.findByCreatedBy(tenant).stream()
+                .filter(bill -> bill.getBillType() == Bill.BillType.SHARED)
+                .collect(Collectors.toList());
+        List<Map<String, Object>> result = new ArrayList<>();
+        for (Bill bill : createdSharedBills) {
+            Map<String, Object> billMap = new HashMap<>();
+            billMap.put("id", bill.getId());
+            billMap.put("utilityName", bill.getUtilityName());
+            billMap.put("amount", bill.getAmount());
+            billMap.put("dueDate", bill.getDueDate());
+            billMap.put("status", bill.getStatus());
+            billMap.put("sharedWithTenants", bill.getSharedWithTenants().stream().map(User::getEmail).toList());
+            billMap.put("tenantPaymentStatus", getTenantPaymentStatusForBill(bill));
+            result.add(billMap);
+        }
+        return result;
+    }
+
+    // Utility method to fix legacy bills: set createdBy to owner for bills with null createdBy and shared tenants
+    public void fixOwnerCreatedByForLegacyBills(String ownerEmail) {
+        User owner = userRepository.findByEmail(ownerEmail)
+            .orElseThrow(() -> new RuntimeException("Owner not found"));
+        List<Bill> bills = billRepository.findAll();
+        for (Bill bill : bills) {
+            if (bill.getCreatedBy() == null && bill.getSharedWithTenants() != null && !bill.getSharedWithTenants().isEmpty()) {
+                bill.setCreatedBy(owner);
+                billRepository.save(bill);
+            }
+        }
     }
 } 

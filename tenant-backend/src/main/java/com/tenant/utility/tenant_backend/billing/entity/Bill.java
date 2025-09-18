@@ -53,7 +53,7 @@ public class Bill {
     private User createdBy;
 
     // Shared with tenants (for SHARED bills)
-    @ManyToMany(fetch = FetchType.LAZY)
+    @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
         name = "bill_shared_tenants",
         joinColumns = @JoinColumn(name = "bill_id"),

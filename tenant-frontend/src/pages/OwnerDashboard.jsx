@@ -90,7 +90,7 @@ export default function OwnerDashboard() {
         if (startDate) filters.startDueDate = startDate;
         if (endDate) filters.endDueDate = endDate;
 
-        const response = await filterBills(ownerEmail, filters);
+        const response = await filterBills(filters);
         setFilteredBills(response);
       } catch (error) {
         console.error("Error filtering bills:", error);
@@ -150,11 +150,14 @@ export default function OwnerDashboard() {
   // Update handleEditSubmit to send correct BillRequest payload
   const handleEditSubmit = async (id) => {
     try {
+      const bill = bills.find(b => b.id === id);
       const billData = {
         utilityName: editForm.utilityName,
         amount: parseFloat(editForm.amount),
         dueDate: editForm.dueDate, // should be YYYY-MM-DD
-        billType: 'INDIVIDUAL', // or 'SHARED' if needed
+        billType: bill.billType || 'INDIVIDUAL',
+        billNumber: bill.billNumber || '',
+        description: bill.description || '',
         sharedTenantEmails: Array.isArray(editForm.sharedWithEmails) ? editForm.sharedWithEmails : [],
       };
       await updateBill(id, billData);
@@ -312,23 +315,23 @@ export default function OwnerDashboard() {
   return (
     <>
       <Navbar />
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-purple-50 to-indigo-50">
+      <div className="min-h-screen isometric-town-bg">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           {/* Header */}
           <div className="mb-8">
-            <h1 className="text-4xl font-bold bg-gradient-to-r from-slate-900 via-purple-900 to-indigo-900 bg-clip-text text-transparent mb-2">
+            <h1 className="text-4xl font-bold text-white mb-2">
               Welcome back, {userEmail?.split('@')[0] || 'Owner'}!
             </h1>
             {/* Debug: Uncomment to see user object after login */}
             {/* <pre>{JSON.stringify(userEmail, null, 2)}</pre> */}
-            <p className="text-lg text-gray-600">
+            <p className="text-lg text-gray-200">
               Manage your properties and track tenant payments
             </p>
           </div>
 
           {/* Stats Cards */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-            <div className="bg-gradient-to-br from-violet-500 to-purple-600 rounded-2xl p-6 shadow-xl transform hover:scale-105 transition-all duration-300">
+            <div className="bg-black/40 backdrop-blur-sm rounded-2xl p-6 shadow-xl transform hover:scale-105 transition-all duration-300 border border-white/10">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-violet-100 text-sm font-medium">Total Bills</p>
@@ -342,7 +345,7 @@ export default function OwnerDashboard() {
               </div>
             </div>
 
-            <div className="bg-gradient-to-br from-emerald-500 to-teal-600 rounded-2xl p-6 shadow-xl transform hover:scale-105 transition-all duration-300">
+            <div className="bg-black/40 backdrop-blur-sm rounded-2xl p-6 shadow-xl transform hover:scale-105 transition-all duration-300 border border-white/10">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-emerald-100 text-sm font-medium">Paid Bills</p>
@@ -356,7 +359,7 @@ export default function OwnerDashboard() {
               </div>
             </div>
 
-            <div className="bg-gradient-to-br from-amber-500 to-orange-600 rounded-2xl p-6 shadow-xl transform hover:scale-105 transition-all duration-300">
+            <div className="bg-black/40 backdrop-blur-sm rounded-2xl p-6 shadow-xl transform hover:scale-105 transition-all duration-300 border border-white/10">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-amber-100 text-sm font-medium">Pending Bills</p>
@@ -370,7 +373,7 @@ export default function OwnerDashboard() {
               </div>
             </div>
 
-            <div className="bg-gradient-to-br from-cyan-500 to-blue-600 rounded-2xl p-6 shadow-xl transform hover:scale-105 transition-all duration-300">
+            <div className="bg-black/40 backdrop-blur-sm rounded-2xl p-6 shadow-xl transform hover:scale-105 transition-all duration-300 border border-white/10">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-cyan-100 text-sm font-medium">Total Revenue</p>
@@ -386,7 +389,7 @@ export default function OwnerDashboard() {
           </div>
 
           {/* Tab Navigation */}
-          <div className="bg-white rounded-2xl shadow-xl border border-gray-100 mb-8">
+          <div className="bg-black/40 backdrop-blur-sm rounded-2xl shadow-xl border border-white/10 mb-8">
             <div className="border-b border-gray-200">
               <nav className="flex space-x-8 px-6">
                 <button
@@ -425,19 +428,18 @@ export default function OwnerDashboard() {
             <div className="p-6">
               {activeTab === 'create' && (
                 <div>
-                  <h3 className="text-xl font-semibold text-gray-900 mb-4">Create New Bill</h3>
-                  <div className="bg-white rounded-lg shadow-lg p-6 mb-8">
+                  <h3 className="text-xl font-semibold text-white mb-4">Create New Bill</h3>
+                  <div className="bg-white/20 backdrop-blur-sm rounded-2xl shadow-xl border border-white/30 p-6 mb-8">
                     <div className="mb-6">
-                      <h3 className="text-lg font-semibold text-gray-900 mb-2">Create New Bill</h3>
                       <div className="flex space-x-4 mb-4">
                         <button
-                          className={`px-4 py-2 rounded ${billType === 'individual' ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-700'}`}
+                          className={`px-4 py-2 rounded-lg font-medium transition-colors duration-200 ${billType === 'individual' ? 'bg-blue-600 text-white shadow-lg' : 'bg-white/30 text-gray-900 hover:bg-white/40'}`}
                           onClick={() => setBillType('individual')}
                         >
                           Individual Bill
                         </button>
                         <button
-                          className={`px-4 py-2 rounded ${billType === 'shared' ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-700'}`}
+                          className={`px-4 py-2 rounded-lg font-medium transition-colors duration-200 ${billType === 'shared' ? 'bg-blue-600 text-white shadow-lg' : 'bg-white/30 text-gray-900 hover:bg-white/40'}`}
                           onClick={() => setBillType('shared')}
                         >
                           Shared Bill
@@ -446,7 +448,7 @@ export default function OwnerDashboard() {
                       <form onSubmit={handleOwnerBillSubmit} className="space-y-6">
                         {billType === 'individual' && (
                           <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-2">Tenant Email</label>
+                            <label className="block text-sm font-medium text-gray-900 drop-shadow-sm mb-2">Tenant Email</label>
                             <input
                               type="email"
                               value={tenantEmail}
@@ -459,7 +461,7 @@ export default function OwnerDashboard() {
                         )}
                         {billType === 'shared' && (
                           <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-2">Share with Tenants</label>
+                            <label className="block text-sm font-medium text-gray-900 drop-shadow-sm mb-2">Share with Tenants</label>
                             <div className="flex flex-wrap gap-2 mb-2">
                               {sharedEmails.map((email, idx) => (
                                 <span key={email} className="bg-blue-100 text-blue-800 px-3 py-1 rounded-full flex items-center">
@@ -477,11 +479,11 @@ export default function OwnerDashboard() {
                               placeholder="Enter tenant email and press Enter or Comma"
                             />
                             {emailError && <p className="text-red-500 text-xs mt-1">{emailError}</p>}
-                            <p className="text-xs text-gray-500 mt-1">Add multiple emails by pressing Enter or comma after each email.</p>
+                            <p className="text-xs text-gray-700 drop-shadow-sm mt-1">Add multiple emails by pressing Enter or comma after each email.</p>
                           </div>
                         )}
                         <div>
-                          <label className="block text-sm font-medium text-gray-700 mb-2">Utility Type</label>
+                          <label className="block text-sm font-medium text-gray-900 drop-shadow-sm mb-2">Utility Type</label>
                           <select
                             value={utilityName}
                             onChange={(e) => setUtilityName(e.target.value)}
@@ -500,7 +502,7 @@ export default function OwnerDashboard() {
                         </div>
                         {utilityName === 'Other' && (
                           <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-2">Custom Utility Name</label>
+                            <label className="block text-sm font-medium text-gray-900 drop-shadow-sm mb-2">Custom Utility Name</label>
                             <input
                               type="text"
                               value={customUtilityName}
@@ -512,7 +514,7 @@ export default function OwnerDashboard() {
                           </div>
                         )}
                         <div>
-                          <label className="block text-sm font-medium text-gray-700 mb-2">Amount (₹)</label>
+                          <label className="block text-sm font-medium text-gray-900 drop-shadow-sm mb-2">Amount (₹)</label>
                           <input
                             type="number"
                             value={amount}
@@ -525,7 +527,7 @@ export default function OwnerDashboard() {
                           />
                         </div>
                         <div>
-                          <label className="block text-sm font-medium text-gray-700 mb-2">Due Date</label>
+                          <label className="block text-sm font-medium text-gray-900 drop-shadow-sm mb-2">Due Date</label>
                           <input
                             type="date"
                             value={dueDate}
@@ -553,162 +555,138 @@ export default function OwnerDashboard() {
               )}
 
               {activeTab === 'manage' && (
-                <div>
-                  <h3 className="text-xl font-semibold text-gray-900 mb-4">Bill Management</h3>
+                <div className="space-y-4">
+                  <h3 className="text-xl font-semibold text-white mb-4">Bill Management</h3>
                   {loading ? (
                     <div className="text-center py-12">
                       <div className="spinner w-12 h-12 mx-auto mb-4"></div>
                       <p className="text-gray-600">Loading bills...</p>
                     </div>
+                  ) : bills.length === 0 ? (
+                    <div className="text-center py-8 bg-white/20 backdrop-blur-sm rounded-2xl p-6">
+                      <svg className="w-12 h-12 text-gray-400 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                      </svg>
+                      <p className="text-gray-500">No bills found</p>
+                      <p className="text-sm text-gray-400 mt-1">Create your first bill to get started</p>
+                    </div>
                   ) : (
-                    <div className="space-y-4">
-                      {bills.length === 0 ? (
-                        <div className="text-center py-8">
-                          <svg className="w-12 h-12 text-gray-400 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                          </svg>
-                          <p className="text-gray-500">No bills created yet</p>
-                        </div>
-                      ) : (
-                        <div className="overflow-x-auto">
-                          <table className="min-w-full divide-y divide-gray-200">
-                            <thead className="bg-gray-50">
-                              <tr>
-                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                  Tenant
-                                </th>
-                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                  Utility
-                                </th>
-                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                  Amount
-                                </th>
-                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                  Due Date
-                                </th>
-                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                  Status
-                                </th>
-                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                  Actions
-                                </th>
-                              </tr>
-                            </thead>
-                            <tbody className="bg-white divide-y divide-gray-200">
-                              {bills.map((bill) => (
-                                <tr key={bill.id} className="hover:bg-gray-50">
-                                  <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                                    {/* Show all tenant names (comma separated) */}
-                                    {bill.sharedWithTenants && bill.sharedWithTenants.length > 0
-                                      ? bill.sharedWithTenants.map(t => t.name || t.email).join(", ")
-                                      : "-"}
-                                    {/* Show per-tenant payment status below names */}
-                                    {bill.tenantPaymentStatus && Object.keys(bill.tenantPaymentStatus).length > 0 && (
-                                      <ul className="mt-1 text-xs">
-                                        {Object.entries(bill.tenantPaymentStatus).map(([email, obj]) => (
-                                          <li key={email} className={obj.paid ? 'text-green-600' : 'text-red-600'}>
-                                            {obj.name} ({email}): {obj.paid ? 'Paid' : 'Unpaid'}
-                                          </li>
-                                        ))}
-                                      </ul>
-                                    )}
-                                  </td>
-                                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                                    {bill.utilityName}
-                                  </td>
-                                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                                    ₹{Number(bill.amount).toFixed(2)}
-                                  </td>
-                                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                                    {bill.dueDate ? new Date(bill.dueDate).toLocaleDateString() : "-"}
-                                  </td>
-                                  <td className="px-6 py-4 whitespace-nowrap">
-                                    <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
-                                      bill.status === "PAID"
-                                        ? 'bg-emerald-100 text-emerald-800'
-                                        : 'bg-amber-100 text-amber-800'
-                                    }`}>
-                                      {bill.status === "PAID" ? 'Paid' : 'Pending'}
-                                    </span>
-                                  </td>
-                                  {bill.tenantPaymentStatus && Object.keys(bill.tenantPaymentStatus).length > 0 ? (
-                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                      <p className="text-xs text-gray-500">Tenant Payment Status:</p>
-                                      <ul className="text-xs">
-                                        {Object.entries(bill.tenantPaymentStatus).map(([email, obj]) => (
-                                          <li key={email} className={obj.paid ? 'text-green-600' : 'text-red-600'}>
-                                            {obj.name} ({email}): {obj.paid ? 'Paid' : 'Unpaid'}
-                                          </li>
-                                        ))}
-                                      </ul>
-                                    </td>
+                    <div className="bg-white/20 backdrop-blur-sm rounded-2xl shadow-xl border border-white/30 overflow-hidden">
+                      <div className="px-6 py-4 border-b border-gray-200">
+                        <h2 className="text-xl font-semibold text-gray-900 drop-shadow-sm">
+                          All Bills ({bills.length})
+                        </h2>
+                      </div>
+                      <div className="overflow-x-auto">
+                        <table className="min-w-full divide-y divide-gray-200">
+                          <thead className="bg-white/30 backdrop-blur-sm">
+                            <tr>
+                              <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
+                                Tenant
+                              </th>
+                              <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
+                                Utility
+                              </th>
+                              <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
+                                Amount
+                              </th>
+                              <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
+                                Due Date
+                              </th>
+                              <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
+                                Status
+                              </th>
+                              <th className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
+                                Actions
+                              </th>
+                            </tr>
+                          </thead>
+                          <tbody className="bg-white/20 backdrop-blur-sm divide-y divide-gray-200">
+                            {bills.map((bill) => (
+                              <tr key={bill.id} className="hover:bg-white/30">
+                                <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 drop-shadow-sm">
+                                  {bill.sharedWithTenants && bill.sharedWithTenants.length > 0
+                                    ? bill.sharedWithTenants.map(t => t.name || t.email).join(', ')
+                                    : bill.sharedWithEmails?.join(', ') || 'N/A'}
+                                </td>
+                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {bill.utilityName}
+                                </td>
+                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 font-medium">
+                                  ₹{parseFloat(bill.amount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                                </td>
+                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                  {new Date(bill.dueDate).toLocaleDateString()}
+                                </td>
+                                <td className="px-6 py-4 whitespace-nowrap">
+                                  <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${bill.paid ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}`}>
+                                    {bill.paid ? 'Paid' : 'Pending'}
+                                  </span>
+                                </td>
+                                <td className="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2">
+                                  {editingBillId === bill.id ? (
+                                    <form onSubmit={e => { e.preventDefault(); handleEditSubmit(bill.id); }} className="flex flex-col gap-2">
+                                      <input
+                                        type="text"
+                                        value={editForm.utilityName}
+                                        onChange={(e) => setEditForm({...editForm, utilityName: e.target.value})}
+                                        placeholder="Utility Name"
+                                        className="px-3 py-1 border rounded"
+                                        required
+                                      />
+                                      <input
+                                        type="number"
+                                        value={editForm.amount}
+                                        onChange={(e) => setEditForm({...editForm, amount: e.target.value})}
+                                        placeholder="Amount"
+                                        className="px-3 py-1 border rounded"
+                                        required
+                                      />
+                                      <input
+                                        type="date"
+                                        value={editForm.dueDate}
+                                        onChange={(e) => setEditForm({...editForm, dueDate: e.target.value})}
+                                        className="px-3 py-1 border rounded"
+                                        required
+                                      />
+                                      <div className="flex space-x-2">
+                                        <button
+                                          type="submit"
+                                          className="px-3 py-1 bg-blue-500 text-white rounded hover:bg-blue-600"
+                                        >
+                                          Save
+                                        </button>
+                                        <button
+                                          type="button"
+                                          onClick={() => setEditingBillId(null)}
+                                          className="px-3 py-1 bg-gray-300 text-gray-800 rounded hover:bg-gray-400"
+                                        >
+                                          Cancel
+                                        </button>
+                                      </div>
+                                    </form>
                                   ) : (
-                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">-</td>
+                                    <>
+                                      <button
+                                        onClick={() => handleEditClick(bill)}
+                                        className="text-blue-600 hover:text-blue-900 transition-colors duration-200 mr-2"
+                                      >
+                                        Edit
+                                      </button>
+                                      <button
+                                        onClick={() => handleDeleteClick(bill)}
+                                        className="text-red-600 hover:text-red-900 transition-colors duration-200"
+                                      >
+                                        Delete
+                                      </button>
+                                    </>
                                   )}
-                                  <td className="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2">
-                                    {editingBillId === bill.id ? (
-                                      <form onSubmit={e => { e.preventDefault(); handleEditSubmit(bill.id); }} className="flex flex-col gap-2">
-                                        <input
-                                          type="text"
-                                          name="utilityName"
-                                          value={editForm.utilityName}
-                                          onChange={handleEditChange}
-                                          className="border px-2 py-1 rounded"
-                                          required
-                                        />
-                                        <input
-                                          type="number"
-                                          name="amount"
-                                          value={editForm.amount}
-                                          onChange={handleEditChange}
-                                          className="border px-2 py-1 rounded"
-                                          required
-                                        />
-                                        <input
-                                          type="date"
-                                          name="dueDate"
-                                          value={editForm.dueDate}
-                                          onChange={handleEditChange}
-                                          className="border px-2 py-1 rounded"
-                                          required
-                                        />
-                                        {/* Edit sharedWithEmails as comma-separated emails */}
-                                        <input
-                                          type="text"
-                                          name="sharedWithEmails"
-                                          value={editForm.sharedWithEmails.join(", ")}
-                                          onChange={e => setEditForm(f => ({ ...f, sharedWithEmails: e.target.value.split(",").map(s => s.trim()).filter(Boolean) }))}
-                                          className="border px-2 py-1 rounded"
-                                          placeholder="Emails, comma separated"
-                                        />
-                                        <div className="flex gap-2">
-                                          <button type="submit" className="text-green-600 hover:text-green-900">Save</button>
-                                          <button type="button" onClick={() => setEditingBillId(null)} className="text-gray-600 hover:text-gray-900">Cancel</button>
-                                        </div>
-                                      </form>
-                                    ) : (
-                                      <>
-                                        <button
-                                          onClick={() => handleEditClick(bill)}
-                                          className="text-violet-600 hover:text-violet-900 transition-colors duration-200"
-                                        >
-                                          Edit
-                                        </button>
-                                        <button
-                                          onClick={() => handleDeleteClick(bill)}
-                                          className="text-red-600 hover:text-red-900 transition-colors duration-200"
-                                        >
-                                          Delete
-                                        </button>
-                                      </>
-                                    )}
-                                  </td>
-                                </tr>
-                              ))}
-                            </tbody>
-                          </table>
-                        </div>
-                      )}
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
                     </div>
                   )}
                 </div>
@@ -716,7 +694,7 @@ export default function OwnerDashboard() {
 
               {activeTab === 'history' && (
                 <div>
-                  <h3 className="text-xl font-semibold text-gray-900 mb-4">Bill History & Analytics</h3>
+                  <h3 className="text-xl font-semibold text-white mb-4">Bill History & Analytics</h3>
                   <BillHistoryManager fallbackBills={bills} />
                 </div>
               )}

@@ -72,7 +72,6 @@ public class SecurityConfig {
                         .requestMatchers("/api/properties/**").hasAnyRole("ADMIN", "OWNER", "TENANT")
                         .requestMatchers("/api/bills/**").hasAnyRole("ADMIN", "OWNER", "TENANT")
                         .requestMatchers("/api/payment/**").authenticated()
-                        .requestMatchers("/api/v1/auth/**").authenticated()
                         
                         // Default fallback
                         .anyRequest().authenticated()

@@ -109,7 +109,7 @@ export default function PaymentHistory() {
     return (
       <div>
         <Navbar />
-        <div className="min-h-screen flex items-center justify-center bg-gray-100">
+        <div className="min-h-screen flex items-center justify-center isometric-town-bg">
           <div className="text-center">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
             <p className="mt-4 text-gray-600">Loading payment history...</p>
@@ -122,48 +122,88 @@ export default function PaymentHistory() {
   return (
     <div>
       <Navbar />
-      <div className="min-h-screen bg-gray-100 p-6">
-        <div className="max-w-7xl mx-auto">
-          <h1 className="text-3xl font-bold mb-6">Payment History</h1>
+      <div className="min-h-screen isometric-town-bg p-6">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          {/* Header */}
+          <div className="mb-8">
+            <h1 className="text-4xl font-bold text-white mb-2">
+              Payment History
+            </h1>
+            <p className="text-lg text-gray-200">
+              View your payment history and manage payments
+            </p>
+          </div>
 
           {/* Summary Cards */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-            <div className="bg-white p-6 rounded-lg shadow">
-              <h3 className="text-lg font-semibold text-gray-700">Total Payments</h3>
-              <p className="text-3xl font-bold text-blue-600">{filteredHistory.length}</p>
+            <div className="bg-white/10 backdrop-blur-sm p-6 rounded-2xl shadow-xl border border-white/20 hover:bg-white/15 transition-all duration-300">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="text-lg font-semibold text-white mb-2">Total Payments</h3>
+                  <p className="text-3xl font-bold text-blue-400">{filteredHistory.length}</p>
+                </div>
+                <div className="p-3 bg-blue-500/20 rounded-full">
+                  <svg className="w-6 h-6 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1" />
+                  </svg>
+                </div>
+              </div>
             </div>
-            <div className="bg-white p-6 rounded-lg shadow">
-              <h3 className="text-lg font-semibold text-gray-700">Total Amount</h3>
-              <p className="text-3xl font-bold text-green-600">₹{getTotalAmount().toFixed(2)}</p>
+            <div className="bg-white/10 backdrop-blur-sm p-6 rounded-2xl shadow-xl border border-white/20 hover:bg-white/15 transition-all duration-300">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="text-lg font-semibold text-white mb-2">Total Amount Paid</h3>
+                  <p className="text-3xl font-bold text-green-400">₹{getTotalAmount().toFixed(2)}</p>
+                </div>
+                <div className="p-3 bg-green-500/20 rounded-full">
+                  <svg className="w-6 h-6 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                </div>
+              </div>
             </div>
-            <div className="bg-white p-6 rounded-lg shadow">
-              <h3 className="text-lg font-semibold text-gray-700">Average Amount</h3>
-              <p className="text-3xl font-bold text-purple-600">
-                ₹{filteredHistory.length > 0 ? (getTotalAmount() / filteredHistory.length).toFixed(2) : '0.00'}
-              </p>
+            <div className="bg-white/10 backdrop-blur-sm p-6 rounded-2xl shadow-xl border border-white/20 hover:bg-white/15 transition-all duration-300">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="text-lg font-semibold text-white mb-2">Recent Payments</h3>
+                  <p className="text-3xl font-bold text-purple-400">
+                    {filteredHistory.filter(payment => {
+                      const paymentDate = new Date(payment.paymentDate);
+                      const thirtyDaysAgo = new Date();
+                      thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+                      return paymentDate >= thirtyDaysAgo;
+                    }).length}
+                  </p>
+                </div>
+                <div className="p-3 bg-purple-500/20 rounded-full">
+                  <svg className="w-6 h-6 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                  </svg>
+                </div>
+              </div>
             </div>
           </div>
 
           {/* Advanced Filter Toggle */}
           <div className="mb-4">
-            <label className="flex items-center gap-2">
+            <label className="flex items-center gap-2 text-white">
               <input
                 type="checkbox"
                 checked={useAdvancedFilter}
                 onChange={(e) => setUseAdvancedFilter(e.target.checked)}
                 className="rounded"
               />
-              Use Advanced Filtering (Backend)
+              <span className="drop-shadow-sm">Use Advanced Filtering (Backend)</span>
             </label>
           </div>
 
           {/* Filters */}
-          <div className="bg-white p-4 rounded shadow mb-6">
-            <h3 className="font-semibold mb-3">Filters</h3>
+          <div className="bg-white/10 backdrop-blur-sm p-6 rounded-2xl shadow-xl mb-6 border border-white/20">
+            <h3 className="font-semibold mb-4 text-white">Filters</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
               <input
                 type="date"
-                className="px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="px-3 py-2 border-white/30 bg-white/10 text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 placeholder-gray-300"
                 value={startDate}
                 onChange={(e) => setStartDate(e.target.value)}
                 placeholder="Start Date"
@@ -171,7 +211,7 @@ export default function PaymentHistory() {
 
               <input
                 type="date"
-                className="px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="px-3 py-2 border-white/30 bg-white/10 text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 placeholder-gray-300"
                 value={endDate}
                 onChange={(e) => setEndDate(e.target.value)}
                 placeholder="End Date"
@@ -179,7 +219,7 @@ export default function PaymentHistory() {
 
               <input
                 type="number"
-                className="px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="px-3 py-2 border-white/30 bg-white/10 text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 placeholder-gray-300"
                 value={minAmount}
                 onChange={(e) => setMinAmount(e.target.value)}
                 placeholder="Min Amount"
@@ -188,7 +228,7 @@ export default function PaymentHistory() {
 
               <input
                 type="number"
-                className="px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="px-3 py-2 border-white/30 bg-white/10 text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 placeholder-gray-300"
                 value={maxAmount}
                 onChange={(e) => setMaxAmount(e.target.value)}
                 placeholder="Max Amount"
@@ -197,7 +237,7 @@ export default function PaymentHistory() {
 
               <button
                 onClick={clearFilters}
-                className="px-4 py-2 bg-gray-500 text-white rounded hover:bg-gray-600 transition-colors"
+                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-all duration-200 font-medium shadow-lg hover:shadow-xl transform hover:scale-105"
               >
                 Clear Filters
               </button>
@@ -206,65 +246,73 @@ export default function PaymentHistory() {
 
           {/* Payment History Table */}
           {filteredHistory.length === 0 ? (
-            <div className="text-center py-8 bg-white rounded shadow">
-              <p className="text-gray-500 text-lg">No payment history found.</p>
+            <div className="text-center py-12">
+              <div className="bg-white/10 backdrop-blur-sm border border-white/20 rounded-2xl p-8 max-w-md mx-auto">
+                <svg className="w-12 h-12 text-gray-300 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+                <h3 className="text-lg font-medium text-white mb-2">No payment history found</h3>
+                <p className="text-gray-300">You haven't made any payments yet.</p>
+              </div>
             </div>
           ) : (
-            <div className="bg-white rounded-lg shadow overflow-hidden">
+            <div className="bg-white/10 backdrop-blur-sm rounded-2xl shadow-xl border border-white/20 overflow-hidden">
+              <div className="px-6 py-5 bg-white/5 border-b border-white/20">
+                <h2 className="text-xl font-semibold text-white flex items-center gap-2">
+                  <svg className="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                  </svg>
+                  Payment History ({filteredHistory.length})
+                </h2>
+              </div>
               <div className="overflow-x-auto">
                 <table className="min-w-full">
-                  <thead className="bg-gray-50">
+                  <thead className="bg-white/5">
                     <tr>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Date
+                      <th className="px-6 py-4 text-left text-xs font-semibold text-white uppercase tracking-wider">
+                        Bill Details
                       </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Utility
+                      <th className="px-6 py-4 text-left text-xs font-semibold text-white uppercase tracking-wider">
+                        Amount Paid
                       </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Amount
+                      <th className="px-6 py-4 text-left text-xs font-semibold text-white uppercase tracking-wider">
+                        Payment Date
                       </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      <th className="px-6 py-4 text-left text-xs font-semibold text-white uppercase tracking-wider">
                         Payment ID
                       </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Actions
+                      <th className="px-6 py-4 text-left text-xs font-semibold text-white uppercase tracking-wider">
+                        Status
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="bg-white divide-y divide-gray-200">
+                  <tbody className="divide-y divide-white/10">
                     {filteredHistory.map((payment) => (
-                      <tr key={payment.id} className="hover:bg-gray-50">
+                      <tr key={payment.id} className="hover:bg-white/10 transition-colors duration-200">
                         <td className="px-6 py-4 whitespace-nowrap">
-                          <div className="text-sm text-gray-900">
-                            {new Date(payment.paymentDate).toLocaleDateString()}
-                          </div>
-                          <div className="text-sm text-gray-500">
-                            {new Date(payment.paymentDate).toLocaleTimeString()}
-                          </div>
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap">
-                          <div className="text-sm font-medium text-gray-900">
+                          <div className="text-sm font-semibold text-white">
                             {payment.utilityName}
                           </div>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
-                          <div className="text-sm font-semibold text-green-600">
+                          <div className="text-sm font-semibold text-green-400">
                             ₹{payment.amount.toFixed(2)}
                           </div>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
-                          <div className="text-sm text-gray-900">
+                          <div className="text-sm text-gray-300">
+                            {new Date(payment.paymentDate).toLocaleDateString()}
+                          </div>
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap">
+                          <div className="text-sm text-gray-300 font-mono">
                             {payment.paymentId}
                           </div>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
-                          <button
-                            onClick={() => handleDownloadReceipt(payment.id)}
-                            className="bg-blue-500 text-white px-3 py-1 rounded hover:bg-blue-600 transition-colors text-sm"
-                          >
-                            Download Receipt
-                          </button>
+                          <span className="inline-flex px-3 py-1 text-xs font-semibold rounded-full bg-green-500/20 text-green-400 border border-green-500/30">
+                            Completed
+                          </span>
                         </td>
                       </tr>
                     ))}

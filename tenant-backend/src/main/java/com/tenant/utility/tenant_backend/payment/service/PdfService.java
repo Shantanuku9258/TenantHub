@@ -4,6 +4,8 @@ import com.tenant.utility.tenant_backend.auth.entity.User;
 import com.tenant.utility.tenant_backend.auth.repository.UserRepository;
 import com.tenant.utility.tenant_backend.billing.entity.Bill;
 import com.tenant.utility.tenant_backend.billing.repository.BillRepository;
+import com.tenant.utility.tenant_backend.billing.entity.BillPaidTenant;
+import com.tenant.utility.tenant_backend.billing.repository.BillPaidTenantRepository;
 import org.springframework.stereotype.Service;
 
 import java.io.ByteArrayOutputStream;
@@ -14,10 +16,12 @@ public class PdfService {
 
     private final BillRepository billRepository;
     private final UserRepository userRepository;
+    private final BillPaidTenantRepository billPaidTenantRepository;
 
-    public PdfService(BillRepository billRepository, UserRepository userRepository) {
+    public PdfService(BillRepository billRepository, UserRepository userRepository, BillPaidTenantRepository billPaidTenantRepository) {
         this.billRepository = billRepository;
         this.userRepository = userRepository;
+        this.billPaidTenantRepository = billPaidTenantRepository;
     }
 
     public byte[] generateReceipt(Long billId, String userEmail) throws Exception {
@@ -34,18 +38,21 @@ public class PdfService {
             throw new RuntimeException("Unauthorized to access this bill");
         }
 
+        // Find all payers for the bill
+        java.util.List<BillPaidTenant> paidTenants = billPaidTenantRepository.findByBill(bill);
+
         StringBuilder receipt = new StringBuilder();
         receipt.append("==========================================\n");
         receipt.append("           PAYMENT RECEIPT\n");
         receipt.append("==========================================\n\n");
         
         receipt.append("Receipt Number: ").append(bill.getPaymentId()).append("\n");
-        receipt.append("Date: ").append(bill.getPaymentDate().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"))).append("\n\n");
+        receipt.append("Date: ").append(bill.getPaymentDate().format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"))).append("\n\n");
         
         receipt.append("BILL DETAILS:\n");
         receipt.append("Utility: ").append(bill.getUtilityName()).append("\n");
         receipt.append("Amount: ₹").append(bill.getAmount()).append("\n");
-        receipt.append("Due Date: ").append(bill.getDueDate().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))).append("\n\n");
+        receipt.append("Due Date: ").append(bill.getDueDate().format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy"))).append("\n\n");
         
         receipt.append("CREATED BY:\n");
         if (bill.getCreatedBy() != null) {
@@ -59,8 +66,19 @@ public class PdfService {
         receipt.append("Order ID: ").append(bill.getOrderId()).append("\n\n");
         
         receipt.append("PAID BY:\n");
-        receipt.append("Name: ").append(user.getName()).append("\n");
-        receipt.append("Email: ").append(user.getEmail()).append("\n\n");
+        if (paidTenants != null && !paidTenants.isEmpty()) {
+            for (BillPaidTenant paidTenant : paidTenants) {
+                var payer = paidTenant.getTenant();
+                receipt.append("Name: ").append(payer.getName()).append("\n");
+                receipt.append("Email: ").append(payer.getEmail()).append("\n");
+                receipt.append("-----------------------------\n");
+            }
+        } else {
+            // Fallback: use the current user (owner/admin)
+            receipt.append("Name: ").append(user.getName()).append("\n");
+            receipt.append("Email: ").append(user.getEmail()).append("\n");
+        }
+        receipt.append("\n");
         
         receipt.append("Status: PAID\n");
         receipt.append("==========================================\n");

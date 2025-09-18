@@ -122,7 +122,7 @@ function Navbar() {
             <Link
               to="/payments"
               className={`px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
-                location.pathname === '/payments'
+                location.pathname === '/payments' || location.pathname === '/payment-history'
                   ? 'bg-violet-600/20 text-violet-300 border border-violet-500/30'
                   : 'text-gray-300 hover:text-white hover:bg-white/10'
               }`}
@@ -249,7 +249,7 @@ function Navbar() {
               <Link
                 to="/payments"
                 className={`block px-3 py-2 rounded-lg text-base font-medium transition-all duration-200 ${
-                  location.pathname === '/payments'
+                  location.pathname === '/payments' || location.pathname === '/payment-history'
                     ? 'bg-violet-600/20 text-violet-300 border border-violet-500/30'
                     : 'text-gray-300 hover:text-white hover:bg-white/10'
                 }`}

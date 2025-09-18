@@ -142,13 +142,13 @@ const ProfilePage = () => {
   return (
     <>
       <Navbar />
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen isometric-town-bg">
         <div className="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
           <div className="px-4 py-6 sm:px-0">
             {/* Header */}
             <div className="mb-8">
-              <h1 className="text-3xl font-bold text-gray-900">Profile Settings</h1>
-              <p className="mt-2 text-sm text-gray-600">
+              <h1 className="text-3xl font-bold text-white">Profile Settings</h1>
+              <p className="mt-2 text-sm text-gray-200">
                 Manage your account settings and preferences
               </p>
             </div>
@@ -156,78 +156,80 @@ const ProfilePage = () => {
             <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
               {/* Sidebar Navigation */}
               <div className="lg:col-span-1">
-                <nav className="space-y-1">
-                  <button
-                    onClick={() => setActiveTab('profile')}
-                    className={`w-full flex items-center px-3 py-2 text-sm font-medium rounded-md ${
-                      activeTab === 'profile'
-                        ? 'bg-blue-100 text-blue-700'
-                        : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
-                    }`}
-                  >
+                <div className="bg-white/10 backdrop-blur-sm rounded-lg border border-white/20 p-4">
+                  <nav className="space-y-1">
+                    <button
+                      onClick={() => setActiveTab('profile')}
+                      className={`w-full flex items-center px-3 py-2 text-sm font-medium rounded-md transition-colors ${
+                        activeTab === 'profile'
+                          ? 'bg-blue-600 text-white shadow-lg'
+                          : 'text-white hover:text-blue-200 hover:bg-white/10'
+                      }`}
+                    >
                     <svg className="mr-3 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                     </svg>
                     Profile Information
                   </button>
                   
-                  <button
-                    onClick={() => setActiveTab('security')}
-                    className={`w-full flex items-center px-3 py-2 text-sm font-medium rounded-md ${
-                      activeTab === 'security'
-                        ? 'bg-blue-100 text-blue-700'
-                        : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
-                    }`}
-                  >
+                    <button
+                      onClick={() => setActiveTab('security')}
+                      className={`w-full flex items-center px-3 py-2 text-sm font-medium rounded-md transition-colors ${
+                        activeTab === 'security'
+                          ? 'bg-blue-600 text-white shadow-lg'
+                          : 'text-white hover:text-blue-200 hover:bg-white/10'
+                      }`}
+                    >
                     <svg className="mr-3 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                     </svg>
                     Security
                   </button>
                   
-                  <button
-                    onClick={() => setActiveTab('notifications')}
-                    className={`w-full flex items-center px-3 py-2 text-sm font-medium rounded-md ${
-                      activeTab === 'notifications'
-                        ? 'bg-blue-100 text-blue-700'
-                        : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
-                    }`}
-                  >
+                    <button
+                      onClick={() => setActiveTab('notifications')}
+                      className={`w-full flex items-center px-3 py-2 text-sm font-medium rounded-md transition-colors ${
+                        activeTab === 'notifications'
+                          ? 'bg-blue-600 text-white shadow-lg'
+                          : 'text-white hover:text-blue-200 hover:bg-white/10'
+                      }`}
+                    >
                     <svg className="mr-3 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-5 5v-5zM4.19 4.19A2 2 0 004 6v10a2 2 0 002 2h10a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-1.81 1.19zM9 9h6v6H9V9z" />
                     </svg>
                     Notifications
                   </button>
                   
-                  <button
-                    onClick={() => setActiveTab('preferences')}
-                    className={`w-full flex items-center px-3 py-2 text-sm font-medium rounded-md ${
-                      activeTab === 'preferences'
-                        ? 'bg-blue-100 text-blue-700'
-                        : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
-                    }`}
-                  >
+                    <button
+                      onClick={() => setActiveTab('preferences')}
+                      className={`w-full flex items-center px-3 py-2 text-sm font-medium rounded-md transition-colors ${
+                        activeTab === 'preferences'
+                          ? 'bg-blue-600 text-white shadow-lg'
+                          : 'text-white hover:text-blue-200 hover:bg-white/10'
+                      }`}
+                    >
                     <svg className="mr-3 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                     </svg>
                     Preferences
                   </button>
-                </nav>
+                  </nav>
+                </div>
               </div>
 
               {/* Main Content */}
               <div className="lg:col-span-3">
                 {activeTab === 'profile' && (
-                  <div className="bg-white shadow rounded-lg">
-                    <div className="px-4 py-5 sm:p-6">
-                      <div className="flex items-center justify-between mb-6">
-                        <h3 className="text-lg leading-6 font-medium text-gray-900">
+                  <div className="bg-white/10 backdrop-blur-sm shadow-xl rounded-lg border border-white/20">
+                    <div className="px-6 py-8 sm:p-8">
+                      <div className="flex items-center justify-between mb-8">
+                        <h3 className="text-xl leading-6 font-semibold text-white">
                           Profile Information
                         </h3>
                         <button
                           onClick={() => setEditMode(!editMode)}
-                          className="inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                          className="inline-flex items-center px-4 py-2 border border-white/30 shadow-sm text-sm leading-4 font-medium rounded-md text-white bg-white/10 hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors"
                         >
                           {editMode ? 'Cancel' : 'Edit'}
                         </button>
@@ -236,7 +238,7 @@ const ProfilePage = () => {
                       <form onSubmit={handleProfileUpdate}>
                         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
                           <div>
-                            <label className="block text-sm font-medium text-gray-700">
+                            <label className="block text-sm font-medium text-white mb-2">
                               Full Name
                             </label>
                             <input
@@ -245,48 +247,48 @@ const ProfilePage = () => {
                               value={formData.name}
                               onChange={handleInputChange}
                               disabled={!editMode}
-                              className="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm disabled:bg-gray-50 disabled:text-gray-500"
+                              className="block w-full border-white/30 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm disabled:bg-white/5 disabled:text-gray-300 bg-white/10 text-white placeholder-gray-400"
                             />
                           </div>
 
                           <div>
-                            <label className="block text-sm font-medium text-gray-700">
+                            <label className="block text-sm font-medium text-white mb-2">
                               Email Address
                             </label>
                             <input
                               type="email"
                               value={user.email}
                               disabled
-                              className="mt-1 block w-full border-gray-300 rounded-md shadow-sm bg-gray-50 text-gray-500 sm:text-sm"
+                              className="block w-full border-white/30 rounded-md shadow-sm bg-white/5 text-gray-300 sm:text-sm"
                             />
                           </div>
 
                           <div>
-                            <label className="block text-sm font-medium text-gray-700">
+                            <label className="block text-sm font-medium text-white mb-2">
                               Account Type
                             </label>
                             <div className="mt-1">
-                              <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getRoleBadgeColor(user.role)}`}>
+                              <span className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium shadow-sm ${getRoleBadgeColor(user.role)}`}>
                                 {getRoleDisplayName(user.role)}
                               </span>
                             </div>
                           </div>
 
                           <div>
-                            <label className="block text-sm font-medium text-gray-700">
+                            <label className="block text-sm font-medium text-white mb-2">
                               Member Since
                             </label>
-                            <div className="mt-1 text-sm text-gray-900">
+                            <div className="mt-1 text-sm text-gray-300 bg-white/5 px-3 py-2 rounded-md">
                               {new Date().toLocaleDateString()}
                             </div>
                           </div>
                         </div>
 
                         {editMode && (
-                          <div className="mt-6 flex justify-end">
+                          <div className="mt-8 flex justify-end">
                             <button
                               type="submit"
-                              className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                              className="inline-flex items-center px-6 py-3 border border-transparent text-sm font-medium rounded-md shadow-lg text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors"
                             >
                               Save Changes
                             </button>
@@ -298,15 +300,15 @@ const ProfilePage = () => {
                 )}
 
                 {activeTab === 'security' && (
-                  <div className="bg-white shadow rounded-lg">
-                    <div className="px-4 py-5 sm:p-6">
-                      <h3 className="text-lg leading-6 font-medium text-gray-900 mb-6">
+                  <div className="bg-white/10 backdrop-blur-sm shadow-xl rounded-lg border border-white/20">
+                    <div className="px-6 py-8 sm:p-8">
+                      <h3 className="text-xl leading-6 font-semibold text-white mb-8">
                         Security Settings
                       </h3>
 
                       <form onSubmit={handlePasswordChange} className="space-y-6">
                         <div>
-                          <label className="block text-sm font-medium text-gray-700">
+                          <label className="block text-sm font-medium text-white mb-2">
                             Current Password
                           </label>
                           <div className="relative">
@@ -315,13 +317,13 @@ const ProfilePage = () => {
                               name="currentPassword"
                               value={formData.currentPassword}
                               onChange={handleInputChange}
-                              className="mt-1 block w-full pr-10 border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                              className="block w-full pr-10 border-white/30 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm bg-white/10 text-white placeholder-gray-400"
                               placeholder="Enter your current password"
                             />
                             <button
                               type="button"
                               onClick={() => togglePasswordVisibility('current')}
-                              className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600 transition-colors"
+                              className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-300 hover:text-white transition-colors"
                             >
                               {showPasswords.current ? (
                                 <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -338,7 +340,7 @@ const ProfilePage = () => {
                         </div>
 
                         <div>
-                          <label className="block text-sm font-medium text-gray-700">
+                          <label className="block text-sm font-medium text-white mb-2">
                             New Password
                           </label>
                           <div className="relative">
@@ -347,13 +349,13 @@ const ProfilePage = () => {
                               name="newPassword"
                               value={formData.newPassword}
                               onChange={handleInputChange}
-                              className="mt-1 block w-full pr-10 border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                              className="block w-full pr-10 border-white/30 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm bg-white/10 text-white placeholder-gray-400"
                               placeholder="Enter your new password"
                             />
                             <button
                               type="button"
                               onClick={() => togglePasswordVisibility('new')}
-                              className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600 transition-colors"
+                              className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-300 hover:text-white transition-colors"
                             >
                               {showPasswords.new ? (
                                 <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -370,7 +372,7 @@ const ProfilePage = () => {
                         </div>
 
                         <div>
-                          <label className="block text-sm font-medium text-gray-700">
+                          <label className="block text-sm font-medium text-white mb-2">
                             Confirm New Password
                           </label>
                           <div className="relative">
@@ -379,13 +381,13 @@ const ProfilePage = () => {
                               name="confirmPassword"
                               value={formData.confirmPassword}
                               onChange={handleInputChange}
-                              className="mt-1 block w-full pr-10 border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                              className="block w-full pr-10 border-white/30 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm bg-white/10 text-white placeholder-gray-400"
                               placeholder="Confirm your new password"
                             />
                             <button
                               type="button"
                               onClick={() => togglePasswordVisibility('confirm')}
-                              className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600 transition-colors"
+                              className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-300 hover:text-white transition-colors"
                             >
                               {showPasswords.confirm ? (
                                 <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -404,7 +406,7 @@ const ProfilePage = () => {
                         <div className="flex justify-end">
                           <button
                             type="submit"
-                            className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                            className="inline-flex items-center px-6 py-3 border border-transparent text-sm font-medium rounded-md shadow-lg text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors"
                           >
                             Change Password
                           </button>
@@ -415,37 +417,37 @@ const ProfilePage = () => {
                 )}
 
                 {activeTab === 'notifications' && (
-                  <div className="bg-white shadow rounded-lg">
-                    <div className="px-4 py-5 sm:p-6">
-                      <h3 className="text-lg leading-6 font-medium text-gray-900 mb-6">
+                  <div className="bg-white/10 backdrop-blur-sm shadow-xl rounded-lg border border-white/20">
+                    <div className="px-6 py-8 sm:p-8">
+                      <h3 className="text-xl leading-6 font-semibold text-white mb-8">
                         Notification Preferences
                       </h3>
 
                       <div className="space-y-6">
-                        <div className="flex items-center justify-between">
+                        <div className="flex items-center justify-between p-4 bg-white/5 rounded-lg">
                           <div>
-                            <h4 className="text-sm font-medium text-gray-900">Bill Due Reminders</h4>
-                            <p className="text-sm text-gray-500">Get notified when bills are due</p>
+                            <h4 className="text-sm font-medium text-white">Bill Due Reminders</h4>
+                            <p className="text-sm text-gray-300">Get notified when bills are due</p>
                           </div>
                           <button className="bg-blue-600 relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
                             <span className="translate-x-5 inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out"></span>
                           </button>
                         </div>
 
-                        <div className="flex items-center justify-between">
+                        <div className="flex items-center justify-between p-4 bg-white/5 rounded-lg">
                           <div>
-                            <h4 className="text-sm font-medium text-gray-900">Payment Confirmations</h4>
-                            <p className="text-sm text-gray-500">Receive confirmation when payments are processed</p>
+                            <h4 className="text-sm font-medium text-white">Payment Confirmations</h4>
+                            <p className="text-sm text-gray-300">Receive confirmation when payments are processed</p>
                           </div>
                           <button className="bg-blue-600 relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
                             <span className="translate-x-5 inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out"></span>
                           </button>
                         </div>
 
-                        <div className="flex items-center justify-between">
+                        <div className="flex items-center justify-between p-4 bg-white/5 rounded-lg">
                           <div>
-                            <h4 className="text-sm font-medium text-gray-900">New Bill Notifications</h4>
-                            <p className="text-sm text-gray-500">Get notified when new bills are created</p>
+                            <h4 className="text-sm font-medium text-white">New Bill Notifications</h4>
+                            <p className="text-sm text-gray-300">Get notified when new bills are created</p>
                           </div>
                           <button className="bg-gray-200 relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
                             <span className="translate-x-0 inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out"></span>
@@ -457,18 +459,18 @@ const ProfilePage = () => {
                 )}
 
                 {activeTab === 'preferences' && (
-                  <div className="bg-white shadow rounded-lg">
-                    <div className="px-4 py-5 sm:p-6">
-                      <h3 className="text-lg leading-6 font-medium text-gray-900 mb-6">
+                  <div className="bg-white/10 backdrop-blur-sm shadow-xl rounded-lg border border-white/20">
+                    <div className="px-6 py-8 sm:p-8">
+                      <h3 className="text-xl leading-6 font-semibold text-white mb-8">
                         Account Preferences
                       </h3>
 
                       <div className="space-y-6">
                         <div>
-                          <label className="block text-sm font-medium text-gray-700">
+                          <label className="block text-sm font-medium text-white mb-2">
                             Currency
                           </label>
-                          <select className="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
+                          <select className="block w-full border-white/30 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm bg-white/10 text-white">
                             <option>Indian Rupee (₹)</option>
                             <option>US Dollar ($)</option>
                             <option>Euro (€)</option>
@@ -476,10 +478,10 @@ const ProfilePage = () => {
                         </div>
 
                         <div>
-                          <label className="block text-sm font-medium text-gray-700">
+                          <label className="block text-sm font-medium text-white mb-2">
                             Time Zone
                           </label>
-                          <select className="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
+                          <select className="block w-full border-white/30 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm bg-white/10 text-white">
                             <option>Asia/Kolkata (IST)</option>
                             <option>UTC</option>
                             <option>America/New_York</option>
@@ -487,10 +489,10 @@ const ProfilePage = () => {
                         </div>
 
                         <div>
-                          <label className="block text-sm font-medium text-gray-700">
+                          <label className="block text-sm font-medium text-white mb-2">
                             Language
                           </label>
-                          <select className="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
+                          <select className="block w-full border-white/30 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm bg-white/10 text-white">
                             <option>English</option>
                             <option>Hindi</option>
                             <option>Spanish</option>
@@ -498,7 +500,7 @@ const ProfilePage = () => {
                         </div>
 
                         <div className="flex justify-end">
-                          <button className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                          <button className="inline-flex items-center px-6 py-3 border border-transparent text-sm font-medium rounded-md shadow-lg text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors">
                             Save Preferences
                           </button>
                         </div>

@@ -50,4 +50,4 @@ public class DatabaseCleanupController {
         );
         return ResponseEntity.ok(health);
     }
-} 
+}

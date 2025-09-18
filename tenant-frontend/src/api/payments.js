@@ -173,7 +173,7 @@ export async function getPaymentHistory() {
 }
 
 // Get payment history with filters
-export async function getPaymentHistoryWithFilters(email, filters = {}) {
+export async function getPaymentHistoryWithFilters(filters = {}) {
   try {
     const params = new URLSearchParams();
     Object.entries(filters).forEach(([key, value]) => {
@@ -182,7 +182,7 @@ export async function getPaymentHistoryWithFilters(email, filters = {}) {
       }
     });
 
-    const response = await fetch(`${API_BASE_URL}/payment/history/${email}/filter?${params}`, {
+    const response = await fetch(`${API_BASE_URL}/payment/history/filter?${params}`, {
       method: "GET",
       headers: await getAuthHeaders(),
     });

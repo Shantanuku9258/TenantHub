@@ -18,18 +18,60 @@ const getAuthHeaders = () => {
 // Get all bills for the current user
 export async function getMyBills() {
   try {
-    const response = await fetch(`${API_BASE_URL}/bills/my-bills`, {
-      method: "GET",
-      headers: getAuthHeaders(),
-    });
-
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+    const token = localStorage.getItem("token");
+    if (!token) {
+      console.warn("No authentication token found");
+      throw new Error("Authentication required");
     }
 
-    return await response.json();
+    // Fetch both bills created by user and bills shared with user
+    const [myBillsResponse, sharedBillsResponse] = await Promise.all([
+      fetch(`${API_BASE_URL}/bills/my-bills`, {
+        method: "GET",
+        headers: getAuthHeaders(),
+      }),
+      fetch(`${API_BASE_URL}/bills/shared-with-me`, {
+        method: "GET",
+        headers: getAuthHeaders(),
+      })
+    ]);
+
+    if (myBillsResponse.status === 401 || sharedBillsResponse.status === 401) {
+      console.warn("Authentication failed - token may be expired");
+      localStorage.removeItem("token");
+      localStorage.removeItem("email");
+      localStorage.removeItem("role");
+      throw new Error("Authentication expired");
+    }
+
+    if (myBillsResponse.status === 403 || sharedBillsResponse.status === 403) {
+      console.warn("Access denied - insufficient permissions");
+      throw new Error("Access denied");
+    }
+
+    if (!myBillsResponse.ok || !sharedBillsResponse.ok) {
+      throw new Error(`HTTP error: ${myBillsResponse.status} or ${sharedBillsResponse.status}`);
+    }
+
+    const myBills = await myBillsResponse.json();
+    const sharedBills = await sharedBillsResponse.json();
+    
+    // Combine both arrays and remove duplicates based on bill ID
+    const allBills = [...(myBills || []), ...(sharedBills || [])];
+    const uniqueBills = allBills.filter((bill, index, self) => 
+      index === self.findIndex(b => b.id === bill.id)
+    );
+    
+    console.log("My Bills API response:", myBills);
+    console.log("Shared Bills API response:", sharedBills);
+    console.log("Combined unique bills:", uniqueBills);
+    
+    return uniqueBills;
   } catch (error) {
     console.error("Error fetching my bills:", error);
+    if (error.message === "Authentication required" || error.message === "Authentication expired") {
+      throw error;
+    }
     return [];
   }
 }
@@ -141,7 +183,7 @@ export async function filterBills(filters = {}) {
       }
     });
 
-    const response = await fetch(`${API_BASE_URL}/bills/filter?${params}`, {
+    const response = await fetch(`${API_BASE_URL}/bills/my-bills/filter?${params}`, {
       method: "GET",
       headers: getAuthHeaders(),
     });
@@ -217,14 +259,65 @@ export async function getMyBillStats() {
 // Get payment tracking for my bills
 export async function getMyPaymentTracking() {
   try {
+    const token = localStorage.getItem("token");
+    if (!token) {
+      console.warn("No authentication token found");
+      throw new Error("Authentication required");
+    }
+
     const response = await fetch(`${API_BASE_URL}/bills/tenant/tracking`, {
       method: "GET",
       headers: getAuthHeaders(),
     });
+
+    if (response.status === 401) {
+      console.warn("Authentication failed - token may be expired");
+      localStorage.removeItem("token");
+      localStorage.removeItem("email");
+      localStorage.removeItem("role");
+      throw new Error("Authentication expired");
+    }
+
     if (!response.ok) throw new Error('Failed to fetch payment tracking');
     return await response.json();
   } catch (error) {
     console.error("Error fetching payment tracking:", error);
+    if (error.message === "Authentication required" || error.message === "Authentication expired") {
+      throw error;
+    }
+    return [];
+  }
+}
+
+// Get bills shared with current tenant
+export async function getBillsSharedWithMe() {
+  try {
+    const token = localStorage.getItem("token");
+    if (!token) {
+      console.warn("No authentication token found");
+      throw new Error("Authentication required");
+    }
+
+    const response = await fetch(`${API_BASE_URL}/bills/shared-with-me`, {
+      method: "GET",
+      headers: getAuthHeaders(),
+    });
+
+    if (response.status === 401) {
+      console.warn("Authentication failed - token may be expired");
+      localStorage.removeItem("token");
+      localStorage.removeItem("email");
+      localStorage.removeItem("role");
+      throw new Error("Authentication expired");
+    }
+
+    if (!response.ok) throw new Error('Failed to fetch shared bills');
+    return await response.json();
+  } catch (error) {
+    console.error("Error fetching shared bills:", error);
+    if (error.message === "Authentication required" || error.message === "Authentication expired") {
+      throw error;
+    }
     return [];
   }
 }
